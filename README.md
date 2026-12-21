@@ -71,6 +71,10 @@ Device tree ([`lineage-24.0-oss`](https://github.com/cfernande1408/android_devic
 | `macan: Match CPU speeds in power profile` | Stock lists OnePlus 15 frequencies. Use the real SM8845 tables (24 and 25 with boost) and interpolate the stock current curve. |
 | `macan: Set high touch polling rate value` | The common default (1) does nothing on the S3910 HBP stack: 120 Hz with the setting on or off. Use 14 (320 Hz), found by LuK1337 for infiniti. |
 | `macan: Install mixer paths where MCS looks for them` | The Oplus PAL uses `/odm/etc/mixer_paths.xml`, but libmcs only looks in `/vendor/etc/audio/sku_alor` and failed to init its audio route. |
+| `macan: Enable spatial audio` | From Jis G Jacob. OnePlus spatializer effect, tuning files and the `spatializer` mix port from stock, routed to the speaker, wired, USB, A2DP and LE Audio. |
+| `macan: Spatialize all channels of multichannel content` | From Jis G Jacob and LuK1337. Binary patch so the effect processes every channel of multichannel content, not only stereo. |
+| `macan: Map SDR to HDR brightness` | `sdrHdrRatioMap` from the stock display config (8x at 2 nits down to 1.5x at 500 nits). Ultra HDR photos and HDR video get brightness headroom. |
+| `macan: Add Aperture zoom presets` | Logical back camera with the stock 0.6x, 1x and 2x steps instead of the physical lenses as aux cameras, which showed two 1x buttons and reopened the camera on every switch. |
 
 The panel dimming (DC above 25% brightness, high frequency PWM below) is
 the same as stock: the AA607 panel commands in the LineageOS devicetree
@@ -186,6 +190,9 @@ Tips:
   at boot and after a sensors HAL restart. Confirming in dim light.
 - Mobile data can drop for a few seconds when switching between 5G SA and
   LTE.
+- eSIM: after turning it off and on in the eSIM switcher it stays absent
+  until reboot. The switch itself works, but the modem doesn't rescan the
+  eSIM slot. Testing a fix on top of Gerrit 522018.
 
 ## TODO
 
@@ -194,7 +201,9 @@ Tips:
 | Checked on the 20261217 build: color mode seed (Natural 102, Pro 101, Saturated 100), touch rate 355 Hz with the setting on, MCS mixer paths load, NFC config, step sensor, offline camera service v3, no ADSP crash | Done |
 | Still to test on the 20261217 build: bank card over NFC, eSIM switcher, camera (all lenses, GCam 2x zoom, video) | To test |
 | FusionLight: calibration loads at boot and after a sensors HAL restart; confirm auto brightness no longer loops in dim light and follow up on Gerrit [522653](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522653) | To test |
-| Spatial audio: OnePlus spatializer effect, tuning files and mix port from stock (ports of infiniti). Applied for the next build; check that the effect loads and test headphones and multichannel video on the speaker | Next build |
+| Checked on the 20261218 build: spatial audio shows up in Settings and the effect loads, Aperture shows 0.6x/1x/2x on the logical camera, Ultra HDR photos get a 4.9 HDR/SDR ratio | Done |
+| Listen to spatial audio with headphones and to 5.1 video on the speaker | To test |
+| eSIM switcher: set the SIM type through QTI radio config on the GPIO path too (on top of Gerrit [522018](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522018)), then send it to Gerrit | Testing |
 | Test GCam 2x zoom, all lenses in Aperture, face detection focus and AOD on the current build | To test |
 | Test the Aperture slow motion chain on macan (Gerrit [512479](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512479), [512054](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512054), [512330](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512330)): 4K 120 fps and FHD/720p 240 fps, plus regular photo, video and lens switching, then report on Gerrit | To test |
 | eSIM: check whether the eUICC supports multiple enabled profiles before declaring `android.hardware.telephony.euicc.mep` | To check |
@@ -203,8 +212,7 @@ Tips:
 | Audio: aptX Adaptive. The QTI offload list has `aptxadaptiver2`, but `persist.bluetooth.a2dp_offload.cap` (the one the AOSP stack reads) only has `sbc-aac-aptx-aptxhd-ldac`. Test with aptX Adaptive headphones and check codec extensibility | To check |
 | Audio: the TFA98xx amps always use container profile 0; check whether stock switches profiles per use case (calls, ringtone) in `mixer_paths.xml` | To check |
 | Audio: `ACDB: No calibration found` for some subgraphs on playback | To check |
-| Display: HBM is limited to 5 minutes every 30 (Pixel timing inherited from the OnePlus 12). Use a thermal limit instead (`timeMaxSecs` 0, `thermalStatusLimit`, like other LineageOS trees); same for infiniti on Gerrit | Planned |
-| Display: no `sdrHdrRatioMap`, so HDR content and Ultra HDR photos get no brightness headroom. Needs the real panel peak; also check the brightness map tops at ~784 nits | To check |
+| Display: HBM keeps the Pixel timing (5 minutes every 30) like every OnePlus tree. Add a brightness thermal throttling map from the stock thermal limits, like chandu078 does for infiniti in Gerrit [514408](https://review.lineageos.org/c/LineageOS/android_device_oneplus_infiniti/+/514408) | Planned |
 | Display: confirm the 144 and 165 Hz modes are exposed and the peak refresh rate selector offers them | To check |
 | Camera: `ro.camerax.extensions.enabled=true` with no extensions provider shipped (sm8850-common) | Low priority |
 | Camera: check 10-bit HDR video, RAW and video stabilization capabilities | To check |
