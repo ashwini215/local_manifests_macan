@@ -10,3 +10,5 @@ repopick 507927 518815 509163 509164 518814
 repopick 512479 512054 512330
 # hardware/oplus: FusionLight waits for the sensor feature HAL
 repopick 522653
+# hardware/oplus: eSIM switcher sets the SIM type instead of power cycling the UIM
+repopick 524198

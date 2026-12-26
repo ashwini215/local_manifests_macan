@@ -92,6 +92,7 @@ Picked by [`scripts/picks.sh`](scripts/picks.sh) until they are merged:
 | [507927](https://review.lineageos.org/c/LineageOS/android_kernel_oneplus_sm8850-devicetrees/+/507927) | sm8850-devicetrees | ramoops console, for logs after a kernel panic. Abandoned upstream, debug aid only. |
 | [512479](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512479), [512054](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512054), [512330](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512330) | Aperture | Slow motion video. macan advertises 4K 120 fps and FHD/720p 240 fps in constrained high speed sessions. Testing. |
 | [522653](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522653) | hardware/oplus | FusionLight waits for the sensor feature HAL. `ISensorFeature` is a lazy HAL that exits without clients, and FusionLight looked it up with `checkService`, so it often ran with unit calibration and auto brightness looped in dim light. |
+| [524198](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/524198) | hardware/oplus | eSIM switcher: on devices without an SN220, set the SIM type of the eSIM slot like stock instead of power cycling the UIM. Turning the eSIM off and on used to leave the slot absent until reboot. |
 
 
 ## Repos
@@ -190,20 +191,17 @@ Tips:
   at boot and after a sensors HAL restart. Confirming in dim light.
 - Mobile data can drop for a few seconds when switching between 5G SA and
   LTE.
-- eSIM: after turning it off and on in the eSIM switcher it stays absent
-  until reboot. The switch itself works, but the modem doesn't rescan the
-  eSIM slot. Testing a fix on top of Gerrit 522018.
 
 ## TODO
 
 | Item | Status |
 |---|---|
 | Checked on the 20261217 build: color mode seed (Natural 102, Pro 101, Saturated 100), touch rate 355 Hz with the setting on, MCS mixer paths load, NFC config, step sensor, offline camera service v3, no ADSP crash | Done |
-| Still to test on the 20261217 build: bank card over NFC, eSIM switcher, camera (all lenses, GCam 2x zoom, video) | To test |
+| Still to test on the 20261217 build: bank card over NFC, camera (all lenses, GCam 2x zoom, video) | To test |
 | FusionLight: calibration loads at boot and after a sensors HAL restart; confirm auto brightness no longer loops in dim light and follow up on Gerrit [522653](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522653) | To test |
 | Checked on the 20261218 build: spatial audio shows up in Settings and the effect loads, Aperture shows 0.6x/1x/2x on the logical camera, Ultra HDR photos get a 4.9 HDR/SDR ratio | Done |
 | Listen to spatial audio with headphones and to 5.1 video on the speaker | To test |
-| eSIM switcher: set the SIM type through QTI radio config on the GPIO path too (on top of Gerrit [522018](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522018)), then send it to Gerrit | Testing |
+| Checked on the 20261223 build: turning the eSIM off and on in the switcher brings it back without a reboot (5/5 with a physical SIM, 4/4 without one, also after hot swapping the physical SIM). Follow up on Gerrit [524198](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/524198) | Done |
 | Test GCam 2x zoom, all lenses in Aperture, face detection focus and AOD on the current build | To test |
 | Test the Aperture slow motion chain on macan (Gerrit [512479](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512479), [512054](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512054), [512330](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512330)): 4K 120 fps and FHD/720p 240 fps, plus regular photo, video and lens switching, then report on Gerrit | To test |
 | eSIM: check whether the eUICC supports multiple enabled profiles before declaring `android.hardware.telephony.euicc.mep` | To check |
