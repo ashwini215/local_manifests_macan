@@ -197,12 +197,13 @@ Tips:
 | Item | Status |
 |---|---|
 | Checked on the 20261217 build: color mode seed (Natural 102, Pro 101, Saturated 100), touch rate 355 Hz with the setting on, MCS mixer paths load, NFC config, step sensor, offline camera service v3, no ADSP crash | Done |
-| Still to test on the 20261217 build: bank card over NFC, camera (all lenses, GCam 2x zoom, video) | To test |
-| FusionLight: calibration loads at boot and after a sensors HAL restart; confirm auto brightness no longer loops in dim light and follow up on Gerrit [522653](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522653) | To test |
+| Checked on the 20261223 build: all three rear lenses (0.6x, 1x, 2x) and the front camera in photo and video in Aperture, 1080p 24 fps and 4K 60 fps, lens switching while recording, fingerprint enroll and unlock with the screen off and with AOD | Done |
+| Pay with a bank card over NFC | To test |
+| FusionLight: calibration loads at boot and after a sensors HAL restart. Gerrit [522653](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/522653) got Verified -1 because it didn't reproduce on the 15T; replied with logs showing the race with the lazy `ISensorFeature` HAL (reproducible by restarting the sensors HAL) | Waiting for review |
 | Checked on the 20261218 build: spatial audio shows up in Settings and the effect loads, Aperture shows 0.6x/1x/2x on the logical camera, Ultra HDR photos get a 4.9 HDR/SDR ratio | Done |
 | Listen to spatial audio with headphones and to 5.1 video on the speaker | To test |
 | Checked on the 20261223 build: turning the eSIM off and on in the switcher brings it back without a reboot (5/5 with a physical SIM, 4/4 without one, also after hot swapping the physical SIM). Follow up on Gerrit [524198](https://review.lineageos.org/c/LineageOS/android_hardware_oplus/+/524198) | Done |
-| Test GCam 2x zoom, all lenses in Aperture, face detection focus and AOD on the current build | To test |
+| Test GCam 2x zoom and face detection focus | To test |
 | Test the Aperture slow motion chain on macan (Gerrit [512479](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512479), [512054](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512054), [512330](https://review.lineageos.org/c/LineageOS/android_packages_apps_Aperture/+/512330)): 4K 120 fps and FHD/720p 240 fps, plus regular photo, video and lens switching, then report on Gerrit | To test |
 | eSIM: check whether the eUICC supports multiple enabled profiles before declaring `android.hardware.telephony.euicc.mep` | To check |
 | Audio: the MCS warnings are harmless. Stock has no `mcs_defs_alor_mtp_wcd9378.xml` either, and `native_audio_mode="false"` comes from the stock ODM `resourcemanager.xml` | Done |
@@ -210,24 +211,27 @@ Tips:
 | Audio: aptX Adaptive and LHDCv5. Stock enables them through vendor props: `persist.vendor.qcom.bluetooth.a2dp_offload_cap` with `aptxadaptiver2`, `aptxadaptiver2_1_support`, `a2dp_offload_codec_extensibility`, `lossless_aptx_adaptive_le.enabled` and `persist.vendor.bluetooth.3rd.lhdcv5.support`. The AOSP stack only reads `persist.bluetooth.a2dp_offload.cap`, so aptX Adaptive has to come through codec extensibility. Check which props the build sets and test with aptX Adaptive headphones | To check |
 | Audio: the TFA98xx amps always use container profile 0; check whether stock switches profiles per use case (calls, ringtone) in `mixer_paths.xml` | To check |
 | Audio: `ACDB: No calibration found` for some subgraphs on playback | To check |
-| Display: HBM keeps the Pixel timing (5 minutes every 30) like every OnePlus tree. Add a brightness thermal throttling map from the stock thermal limits, like chandu078 does for infiniti in Gerrit [514408](https://review.lineageos.org/c/LineageOS/android_device_oneplus_infiniti/+/514408) | Planned |
-| Display: confirm the 144 and 165 Hz modes are exposed and the peak refresh rate selector offers them | To check |
+| Display: brightness thermal throttling from the stock limits, port of chandu078's Gerrit [514408](https://review.lineageos.org/c/LineageOS/android_device_oneplus_infiniti/+/514408). The skin thresholds of the thermal HAL (light 48C, severe 50C) fall in stock gears 11 and 12, which cap the brightness at 250 and 100 nits | Next build |
+| Display: 144 and 165 Hz modes are exposed and the peak refresh rate selector offers them | Done |
 | Camera: `ro.camerax.extensions.enabled=true` with no extensions provider shipped (sm8850-common) | Low priority |
-| Camera: check 10-bit HDR video, RAW and video stabilization capabilities | To check |
+| Camera: RAW, 10-bit output, constrained high speed, logical multi-camera and video stabilization modes 0/1/2 are advertised. OIS is not advertised, it's handled through vendor tags | Done |
 | Battery: check cycle count and battery health show up (the driver exposes `cycle_count`, `charge_full`, `charge_full_design`) and measure overnight idle drain and wakeups | To check |
 | Modem: capture `logcat -b radio` when data drops between 5G SA and LTE | To check |
-| Modem: check VoNR, VoLTE and VoWiFi availability and IMS registration | To test |
-| GPS: check dual frequency (L5/E5), XTRA downloads and time to first fix | To check |
+| Modem: IMS registers, VoLTE works on LTE and 5G SA and VoWiFi on Wi-Fi. VoNR not checked yet | To check |
+| GPS: dual frequency (L5/E5a), a single XTRA daemon, Galileo used in the fix, time to first fix 34 s cold and 2-3 s warm | Done |
 | Gerrit: propose `persist.vendor.ssr.restart_level=ALL_ENABLE` for sm8850-common (ask LuK1337 first) | Planned |
 | XDA: send the ColorOS 17 test build to the user whose Maps navigation crashes (same ADSP crash) | Planned |
 | LHDCv5: AOSP encoder and the QTI Bluetooth HAL path are there, needs a test with LHDC headphones | To test |
 | Check whether the camera blobs need the `libtinyxml2-v36` fixups on macan (the camera worked without them) | To check |
 | `CameraHWConfiguration`: test with face detection (`fdSupport`) enabled | Low priority |
-| Brighter doze level (infiniti `3dc4e0f`) | Planned |
-| `sdm_display_resolution_extn.xml` in vendor for the OSS HWC (infiniti `fdacbba`) | Planned |
-| Aperture logical zoom presets (infiniti `8169b82`) | Planned |
-| NFC overlay (infiniti `a802f0b`): compare with stock | Planned |
-| Status bar, cutout and rounded corners from stock (infiniti `fa45b88`, `122174c`, `49f3fce`, `d929c5c`) | Low priority |
+| Brighter doze level (infiniti `3dc4e0f`) | Done |
+| `sdm_display_resolution_extn.xml` in vendor for the OSS HWC (infiniti `fdacbba`), adds the 1080x2378 scaling resolution | Next build |
+| Aperture logical zoom presets (infiniti `8169b82`) | Done |
+| NFC overlay (infiniti `a802f0b`): secure NFC and antenna location, same values as the stock `NfcResCommon_Sys` overlay | Next build |
+| Display cutout from `ro.oplus.display.screenhole.positon` and status bar sized to the camera hole (infiniti `fa45b88`, `122174c`) | Next build |
+| Rounded corners: the stock radius is 135 px, same as the tree. Content padding and corner masks (infiniti `48fa423`, `49f3fce`) only if the quick settings header gets clipped or the corners look jagged | To check |
+| Recovery: QTI minui backend and xxhdpi density (infiniti `3971f92`, `3aafdb0`) | Next build |
+| Plus Key: short press opens the assistant, long press cycles the ringer mode, configurable in Settings > System > Buttons (sm8850-common) | Done |
 | Battery saver: CPU limits don't change (checked); check GPU and cpusets | Low priority |
 | zram: try lz4 instead of the kernel default lzo-rle (would be a sm8850-common change) | Low priority |
 | Audio spatializer (`libOplusSpatializerAidl`, `liboplus_audiox`, `odm/etc/spatializer`): needs a blob patch and audio config changes like infiniti | Later |
