@@ -20,7 +20,7 @@
 
 The ZIP passed `unzip -t`. Its embedded `Image` SHA-256 matches the standalone
 image. The package is attached to the repository's
-[Wild 6.12.81 release](https://github.com/cfernande1408/local_manifests_macan/releases/tag/wild-op15r-6.12.81-r1).
+[Wild 6.12.81 release](https://github.com/ashwini215/local_manifests_macan/releases/tag/wild-op15r-6.12.81-r1).
 
 The build completed with three non-fatal compiler warnings: an unused `sd`
 in the Wild scheduler patch, an unused `i` in the module-overlay integration,

@@ -158,7 +158,7 @@ The first `lunch` also syncs the kernel 6.12 build environment
 
 The pinned Wild KSUN/SUSFS port build and standalone package are documented in
 [`wild-kernel/PORTING.md`](wild-kernel/PORTING.md). The AnyKernel ZIP is
-available from the [Wild 6.12.81 release](https://github.com/cfernande1408/local_manifests_macan/releases/tag/wild-op15r-6.12.81-r1).
+available from the [Wild 6.12.81 release](https://github.com/ashwini215/local_manifests_macan/releases/tag/wild-op15r-6.12.81-r1).
 This is a separate kernel build, not the kernel selected by the normal
 `m bacon` flow, and it has not been boot-tested on the device.
 
