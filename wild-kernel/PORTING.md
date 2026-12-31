@@ -32,7 +32,9 @@ has not been verified to boot on a 15R.
   [`patches/0001-susfs-smaps-rollup-6.12.81.patch`](patches/0001-susfs-smaps-rollup-6.12.81.patch).
 - Wild’s matching 6.12 feature patches for module overlay, SDP charging,
   USB ADB gate, BBG, ADIOS, NTSync, Unicode, BBR, TTL, IP sets, Droidspaces,
-  vendor module blacklisting, fake config, and the matching optimization set.
+  adb/JDWP socket hiding, vendor module blacklisting, fake config, and the
+  matching optimization set. The local JDWP/SUSFS placement fix keeps the
+  socket check outside the `i_mapping == NULL` branch.
 - BBG source pinned at `48d9fdea643bcb41d204541400e9d8656b97a54f`.
 
 Some Wild patches assume the OnePlus SM8845 downstream common tree. The
@@ -40,6 +42,27 @@ Some Wild patches assume the OnePlus SM8845 downstream common tree. The
 did not match the Lineage common source and were skipped. Wild’s matching
 `fair_6.12_d40d3f77.patch` was applied. BBRv3, PLC, Hmbird, and ptrace patches
 are disabled or skipped as in the OP15r release configuration.
+
+## ADIOS boot-time workaround
+
+The compiled config enables both `CONFIG_MQ_IOSCHED_ADIOS` and
+`CONFIG_MQ_IOSCHED_DEFAULT_ADIOS`. The ROM may still select BFQ from its init
+scripts after boot. Wild's suggested workaround is the companion
+[`force-adios.sh`](force-adios.sh), which waits for boot completion and then
+selects ADIOS for writable `sd*` and `mmcblk*` queues.
+
+To use it, place the script at
+`/data/adb/boot-completed.d/force-adios.sh`, create that directory if needed,
+and set executable permissions:
+
+```sh
+chmod 755 /data/adb/boot-completed.d/force-adios.sh
+```
+
+The script is a userspace
+workaround: it is not compiled into the kernel Image or automatically
+installed by the AnyKernel ZIP. It only works if the device's root setup runs
+scripts from `boot-completed.d`.
 
 ## Build from a LineageOS tree
 

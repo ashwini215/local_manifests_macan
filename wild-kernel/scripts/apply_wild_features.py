@@ -44,6 +44,8 @@ APPLY = [
     "common/adios/adios_ioscheduler_6.12.patch",
     "common/ntsync/ntsync_compat_android16-6.12.patch",
     "common/unicode_bypass_fix_6.1+.patch",
+    "common/hide_adb_jdwp_sockets.patch",
+    "common/hide_adb_jdwp_sockets.patch",
 ]
 
 def run_patch(name: str) -> None:
@@ -72,3 +74,26 @@ for relative in ("drivers/misc/ntsync.c", "include/uapi/linux/ntsync.h"):
     path.unlink()
 print("REMOVED upstream NTSync files as in Wild's android16-6.12 flow")
 run_patch("common/ntsync/ntsync_base.patch")
+
+LOCAL_PATCH = Path(__file__).resolve().parents[1] / "patches/0002-fix-adb-jdwp-susfs-placement.patch"
+local_cmd = ["patch", "--batch", "--forward", "--no-backup-if-mismatch", "-p1"]
+local_dry = subprocess.run(
+    local_cmd[:2] + ["--dry-run"] + local_cmd[2:],
+    cwd=KERNEL,
+    input=LOCAL_PATCH.read_bytes(),
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+)
+if local_dry.returncode:
+    raise SystemExit(
+        f"JDWP/SUSFS placement fix no longer matches:\n"
+        f"{local_dry.stdout.decode(errors='replace')}"
+    )
+local_done = subprocess.run(local_cmd, cwd=KERNEL, input=LOCAL_PATCH.read_bytes(),
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+if local_done.returncode:
+    raise SystemExit(
+        f"JDWP/SUSFS placement fix failed after dry-run:\n"
+        f"{local_done.stdout.decode(errors='replace')}"
+    )
+print("APPLIED local JDWP/SUSFS placement fix")
