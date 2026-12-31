@@ -48,6 +48,7 @@ fi
 bash "$SCRIPT_DIR/scripts/setup_kernelsu.sh"
 bash "$SCRIPT_DIR/scripts/setup_baseband_guard.sh"
 python3 "$SCRIPT_DIR/scripts/apply_wild_ksun_susfs.py"
+python3 "$SCRIPT_DIR/scripts/apply_susfs_core.py"
 patch --dry-run --batch -p1 -d "$COMMON" < "$SCRIPT_DIR/patches/0001-susfs-smaps-rollup-6.12.81.patch"
 patch --forward --batch -p1 -d "$COMMON" < "$SCRIPT_DIR/patches/0001-susfs-smaps-rollup-6.12.81.patch"
 python3 "$SCRIPT_DIR/scripts/apply_wild_features.py"

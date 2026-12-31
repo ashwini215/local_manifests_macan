@@ -2,6 +2,7 @@
 """Apply WildKernels v2.4.0-r3 features that match the 6.12.81 GKI tree."""
 
 from pathlib import Path
+import re
 import subprocess
 
 from paths import ROOT
@@ -45,7 +46,6 @@ APPLY = [
     "common/ntsync/ntsync_compat_android16-6.12.patch",
     "common/unicode_bypass_fix_6.1+.patch",
     "common/hide_adb_jdwp_sockets.patch",
-    "common/hide_adb_jdwp_sockets.patch",
 ]
 
 def run_patch(name: str) -> None:
@@ -65,6 +65,59 @@ def run_patch(name: str) -> None:
 for patch_name in APPLY:
     run_patch(patch_name)
 
+usbadb_apply = PATCHES / "common/usbadb-gate/patches/apply.sh"
+ksun = ROOT / "kernel/platform/kernel-6.12/KernelSU-Next"
+gate = subprocess.run(
+    ["sh", str(usbadb_apply), str(KERNEL), str(ksun)],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+)
+if gate.returncode:
+    raise SystemExit(
+        f"Wild USB-ADB Gate integration failed:\n{gate.stdout.decode(errors='replace')}"
+    )
+print(gate.stdout.decode(errors="replace").rstrip())
+
+overlay_converter = KERNEL / "kernel/module/module_overlay/convert_overlay.sh"
+if not overlay_converter.is_file():
+    raise SystemExit(f"Wild module-overlay converter is missing: {overlay_converter}")
+overlay_converter.chmod(0o755)
+
+def run_schedutil_patch() -> None:
+    path = PATCHES / "common/schedutil_6.12_f1b2fa48.patch"
+    cmd = ["patch", "--batch", "--forward", "--no-backup-if-mismatch", "-F3", "-p1"]
+    dry = subprocess.run(cmd[:2] + ["--dry-run"] + cmd[2:], cwd=KERNEL,
+                         input=path.read_bytes(), stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT)
+    dry_output = dry.stdout.decode(errors="replace")
+    if dry.returncode == 0:
+        raise SystemExit(
+            "Wild schedutil patch unexpectedly matches the Lineage source; "
+            "review the limits_changed/smp_mb logic before applying it."
+        )
+    if "1 out of 11 hunks FAILED" not in dry_output or \
+       re.findall(r"Hunk #(\d+) FAILED", dry_output) != ["2"]:
+        raise SystemExit(
+            f"Wild schedutil patch failed outside the expected Lineage hunk:\n{dry_output}"
+        )
+
+    applied = subprocess.run(cmd, cwd=KERNEL, input=path.read_bytes(),
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    applied_output = applied.stdout.decode(errors="replace")
+    if applied.returncode == 0 or \
+       "1 out of 11 hunks FAILED" not in applied_output or \
+       re.findall(r"Hunk #(\d+) FAILED", applied_output) != ["2"]:
+        raise SystemExit(
+            f"Wild schedutil patch no longer has the expected single hunk mismatch:\n"
+            f"{applied_output}"
+        )
+
+    reject = KERNEL / "kernel/sched/cpufreq_schedutil.c.rej"
+    if not reject.is_file() or "@@ -91,25 +93,56 @@" not in reject.read_text():
+        raise SystemExit("Unexpected Wild schedutil reject; refusing compatibility adaptation.")
+    reject.unlink()
+    print("APPLIED Wild schedutil patch; preserving Lineage limits_changed barrier")
+
 # Wild's android16-6.12 flow replaces the upstream ntsync implementation,
 # which is present in GKI but marked BROKEN, with its Android 16 compat copy.
 for relative in ("drivers/misc/ntsync.c", "include/uapi/linux/ntsync.h"):
@@ -75,25 +128,31 @@ for relative in ("drivers/misc/ntsync.c", "include/uapi/linux/ntsync.h"):
 print("REMOVED upstream NTSync files as in Wild's android16-6.12 flow")
 run_patch("common/ntsync/ntsync_base.patch")
 
-LOCAL_PATCH = Path(__file__).resolve().parents[1] / "patches/0002-fix-adb-jdwp-susfs-placement.patch"
+LOCAL_PATCH_DIR = Path(__file__).resolve().parents[1] / "patches"
 local_cmd = ["patch", "--batch", "--forward", "--no-backup-if-mismatch", "-p1"]
-local_dry = subprocess.run(
-    local_cmd[:2] + ["--dry-run"] + local_cmd[2:],
-    cwd=KERNEL,
-    input=LOCAL_PATCH.read_bytes(),
-    stdout=subprocess.PIPE,
-    stderr=subprocess.STDOUT,
-)
-if local_dry.returncode:
-    raise SystemExit(
-        f"JDWP/SUSFS placement fix no longer matches:\n"
-        f"{local_dry.stdout.decode(errors='replace')}"
-    )
-local_done = subprocess.run(local_cmd, cwd=KERNEL, input=LOCAL_PATCH.read_bytes(),
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-if local_done.returncode:
-    raise SystemExit(
-        f"JDWP/SUSFS placement fix failed after dry-run:\n"
-        f"{local_done.stdout.decode(errors='replace')}"
-    )
-print("APPLIED local JDWP/SUSFS placement fix")
+
+def run_local_patch(name: str) -> None:
+    path = LOCAL_PATCH_DIR / name
+    data = path.read_bytes()
+    dry = subprocess.run(local_cmd[:2] + ["--dry-run"] + local_cmd[2:],
+                         cwd=KERNEL, input=data, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT)
+    if dry.returncode:
+        raise SystemExit(
+            f"Local patch no longer matches: {name}\n"
+            f"{dry.stdout.decode(errors='replace')}"
+        )
+    done = subprocess.run(local_cmd, cwd=KERNEL, input=data,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if done.returncode:
+        raise SystemExit(
+            f"Local patch failed after dry-run: {name}\n"
+            f"{done.stdout.decode(errors='replace')}"
+        )
+    print(f"APPLIED local patch {name}")
+
+
+run_local_patch("0002-fix-adb-jdwp-susfs-placement.patch")
+run_local_patch("0003-wild-clear-page-alignment.patch")
+run_schedutil_patch()
+run_local_patch("0004-wild-schedutil-lineage-6.12.81.patch")

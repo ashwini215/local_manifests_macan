@@ -58,3 +58,24 @@ fi
 MAKEFILE="$SECURITY/Makefile"
 grep -Fqx 'obj-$(CONFIG_BBG) += baseband-guard/' "$MAKEFILE" ||
   printf '\nobj-$(CONFIG_BBG) += baseband-guard/\n' >> "$MAKEFILE"
+
+EFISP_PATCH="$ROOT/sources/kernel_patches/common/bbg/0001-Enable-abl-and-efisp-flashing-for-efisp-exploit-devices.patch"
+EFISP_HEADER="$SOURCE/baseband_guard.h"
+EFISP_HELPER="$SOURCE/blkdev_helper.c"
+if grep -Fq 'allowlist_names_efisp_exploit' "$EFISP_HEADER" &&
+   grep -Fq 'parse_oplusboot_secure_user_mode' "$EFISP_HELPER"; then
+  echo "Wild EFISP BBG allowlist patch is already present."
+elif grep -Fq 'allowlist_names_efisp_exploit' "$EFISP_HEADER" ||
+     grep -Fq 'parse_oplusboot_secure_user_mode' "$EFISP_HELPER"; then
+  echo "BBG EFISP patch is only partially present; refusing to continue." >&2
+  exit 1
+else
+  if [[ ! -f "$EFISP_PATCH" ]]; then
+    echo "Pinned Wild EFISP BBG patch is missing: $EFISP_PATCH" >&2
+    exit 1
+  fi
+  patch --batch --dry-run --forward --no-backup-if-mismatch -p2 \
+    -d "$SOURCE" < "$EFISP_PATCH"
+  patch --batch --forward --no-backup-if-mismatch -p2 \
+    -d "$SOURCE" < "$EFISP_PATCH"
+fi

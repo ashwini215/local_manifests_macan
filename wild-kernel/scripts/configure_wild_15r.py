@@ -73,4 +73,26 @@ subprocess.run([
     "kernelsu,oplus_security_guard,oplus_qr_scan,oplus_score,oplus_vip_task,oplus_dns_cache,oplus_network_linkpower_module,oplus_data_module,oplus_secure_harden,oplus_security_keventupload,oplus_secure_guard_new,oplus_secure_guard,coresight_tpda,coresight_tgu,coresight_trace_noc,coresight_cti,coresight_qmi,coresight_dummy,coresight_remote_etm,coresight_tpdm,coresight_uetm,coresight_stm,coresight_tmc_sec,f_fs_ipc_log,qti_battery_debug,rdbg,stm_heartbeat,stm_p_ost,stm_core,stm_ftrace,stm_console,spmi_pmic_arb_debug",
 ], check=True)
 
+# Wild's Droidspaces setup preserves the stock anonymous-device numbering for
+# filesystems already enabled by the device config.
+if "POSIX_MQUEUE" in ENABLE:
+    mqueue = KERNEL / "ipc/mqueue.c"
+    text = mqueue.read_text()
+    wild_flags = ".fs_flags\t\t= FS_USERNS_MOUNT | FS_ANON_DEV_HIGH,"
+    if wild_flags in text:
+        text = text.replace(wild_flags, ".fs_flags\t\t= FS_USERNS_MOUNT,", 1)
+        mqueue.write_text(text)
+    elif ".fs_flags\t\t= FS_USERNS_MOUNT," not in text:
+        raise SystemExit("Could not preserve stock mqueue anonymous-device numbering.")
+
+if "DEVTMPFS" in ENABLE:
+    devtmpfs = KERNEL / "drivers/base/devtmpfs.c"
+    text = devtmpfs.read_text()
+    wild_flags = "\t.fs_flags = FS_ANON_DEV_HIGH,\n"
+    if wild_flags in text:
+        text = text.replace(wild_flags, "", 1)
+        devtmpfs.write_text(text)
+    elif "FS_ANON_DEV_HIGH" in text:
+        raise SystemExit("Could not preserve stock devtmpfs anonymous-device numbering.")
+
 print(f"Configured {DEFCONFIG}")

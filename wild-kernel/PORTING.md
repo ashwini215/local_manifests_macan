@@ -27,7 +27,8 @@ has not been verified to boot on a 15R.
   version 33776), SUSFS `v2.4.0` commit
   `645cbae074d0c2d13490af771ec35326e399e816`, and Wild kernel patches commit
   `8a39172af1c1f96d93f41c865cd0ff1ab7e762f2`.
-- SUSFS common-kernel patches, Wild 6.12.81 compatibility fixes, and the
+- SUSFS common-kernel sources and the Wild `v2.4.0` 6.12.81 compatibility
+  patch, plus Wild's stage-1/stage-2 source compatibility adjustments and the
   additional `show_smaps_rollup()` SUS_MAP guard in
   [`patches/0001-susfs-smaps-rollup-6.12.81.patch`](patches/0001-susfs-smaps-rollup-6.12.81.patch).
 - Wild’s matching 6.12 feature patches for module overlay, SDP charging,
@@ -35,12 +36,23 @@ has not been verified to boot on a 15R.
   adb/JDWP socket hiding, vendor module blacklisting, fake config, and the
   matching optimization set. The local JDWP/SUSFS placement fix keeps the
   socket check outside the `i_mapping == NULL` branch.
+- The Wild OP15r EFISP/ABL BBG allowlist patch is applied to the pinned BBG
+  source during setup. The AnyKernel installer separately offers the EFISP
+  mode selection.
+- Wild's Android 16 Droidspaces cleanup is retained: mqueue and devtmpfs
+  anonymous-device numbering is restored after applying Droidspaces patches.
+- Wild's `clear_page` alignment optimization is adapted to the Lineage
+  assembly entry point. The schedutil patch set is forward-ported while
+  preserving Lineage's `limits_changed` memory barrier and limit-update
+  handling; the rate-limit and frequency-step optimizations are included.
 - BBG source pinned at `48d9fdea643bcb41d204541400e9d8656b97a54f`.
 
-Some Wild patches assume the OnePlus SM8845 downstream common tree. The
-6.12.81 `schedutil_6.12` alternatives and `clear_page_16bytes_align.patch`
-did not match the Lineage common source and were skipped. Wild’s matching
-`fair_6.12_d40d3f77.patch` was applied. BBRv3, PLC, Hmbird, and ptrace patches
+Some Wild patches assume the OnePlus SM8845 downstream common tree and need
+source-specific adaptation rather than direct application. The schedutil
+workflow intentionally rejects any source shape other than the known
+Lineage 6.12.81 mismatch; if the Wild patch's rejected hunk or surrounding
+Lineage barriers change, the build stops for review. Wild’s matching
+`fair_6.12_d40d3f77.patch` is applied. BBRv3, PLC, Hmbird, and ptrace patches
 are disabled or skipped as in the OP15r release configuration.
 
 ## ADIOS boot-time workaround
