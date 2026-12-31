@@ -23,6 +23,8 @@
 
 The ZIP passed `unzip -t`; its embedded `Image` SHA-256 matches the standalone
 Image. The resolved kernel release is `6.12.81`.
+The ZIP, standalone Image, and optional ADIOS helper are attached to the
+[r4 GitHub release](https://github.com/ashwini215/local_manifests_macan/releases/tag/wild-op15r-6.12.81-r4).
 
 ## Feature audit
 
